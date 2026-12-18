@@ -1,104 +1,98 @@
-# Spring-crud-Master
-for students propose
-React.js and Spring Data REST - CRUD
-====================================
+# Spring CRUD Master
 
-![new one](https://github.com/user-attachments/assets/6e268522-0c42-4cb4-83e3-22fc392a279a)
+A secured CRUD demo with a [React](https://react.dev/) frontend and a
+[Spring Boot](https://spring.io/projects/spring-boot) /
+[Spring Data REST](https://spring.io/projects/spring-data-rest) backend.
 
+![Application screenshot](spring-react-crud-master/spring-react-crud-master/spring-react-crud-master/docs/img/spring-react-crud.png)
 
+The application source is in
+[`spring-react-crud-master/spring-react-crud-master/spring-react-crud-master/`](spring-react-crud-master/spring-react-crud-master/spring-react-crud-master/).
+See its [local README](spring-react-crud-master/spring-react-crud-master/spring-react-crud-master/README.md)
+for a short guide when working from that directory.
 
+## Stack and prerequisites
 
+- Java 17 (the version configured by the project)
+- Spring Boot 3.1.3
+- React 16, React Router 5, Bootstrap 5
+- Node.js 18.14.2 and npm 9.5.0
+- Maven Wrapper 3.9.0
 
+The Maven build installs its configured Node.js and npm versions under `target/`.
+No system Maven or Node.js installation is required when using the wrapper.
 
-CRUD application with security enabled: a PoC with
-ReactJS in the frontend and Spring Data REST in the backend.
+## Run locally
 
-## 🚀 Stack
+From the repository root:
 
-- **Backend**: Java 17 LTS, Spring Boot 3 (web, security, JPA),
-  Postgres / H2 (or whatever DB is compatible with JPA).
-- **Frontend**: ReactJS, React Router, Bootstrap,
-  Axios, Reactstrap, Node 18 / Npm / Webpack (build).
+```bash
+cd spring-react-crud-master/spring-react-crud-master/spring-react-crud-master
+./mvnw spring-boot:run
+```
 
+On Windows, run `mvnw.cmd spring-boot:run` from the project directory.
+The application is available at <http://localhost:8080/>.
 
-### ⚙️ Requirements
+The database API is rooted at <http://localhost:8080/api/>. The default
+Spring Data REST users endpoint is <http://localhost:8080/api/users>.
 
-- **JDK 17+**
-- **Maven 3+**, or you can use the script `./mvnw` instead that it will install
-  Maven 3.9 in the user space automatically if the required version isn't there
+### Demo accounts
 
-To build the web assets the project uses **Node.js**, **Webpack**, ...
-but all of them are installed and triggered by Maven automatically
-in the user space.
+| Email | Password |
+| --- | --- |
+| `frodo@local` | `admin` |
+| `gf@local` | `admin` |
 
+These are demo credentials only. The initial users are created by
+[`DatabaseLoader.java`](spring-react-crud-master/spring-react-crud-master/spring-react-crud-master/src/main/java/br/com/rodrigodev/app/user/DatabaseLoader.java)
+when the database is empty. Do not use the demo credentials in a deployed
+environment.
 
-## 🎮 Usage
+The default setup uses an embedded, in-memory H2 database; data is not
+persistent across application restarts. PostgreSQL is not configured in this
+checkout.
 
-Launch the application with:
+For HTTP Basic authentication, for example:
 
-    $ mvn spring-boot:run
+```bash
+curl -u frodo@local:admin http://localhost:8080/api/users
+```
 
-Or use `./mvnw` instead of `mvn` (`mvnw.cmd` for Window platforms).
+## Development commands
 
-Then access the application with http://localhost:8080/, or access
-to the API with http://localhost:8080/api/.
+Run these commands from the project directory:
 
-One of the users to access the app with privileged permissions is `frodo@local`,
-and the password `admin`. Check and edit the initial dataset in
-the [DatabaseLoader.java](src/main/java/ar/com/mrdev/app/user/DatabaseLoader.java#L46-L50)
-file.
+```bash
+./mvnw -DskipTests compile
+./mvnw test
+./mvnw package
+```
 
-If you access the API through the HAL browser, it will require to sign-in
-like with the dash panel using a web page provided by Spring Security,
-but if you are going to consume the API with a 3rd party tool
-you will need to authenticate using
-[HTTP Basic Authentication](https://en.wikipedia.org/wiki/Basic_access_authentication),
-eg. with `curl` the `Authorization: Basic ...` header can be generated using
-the `-u user:pass` argument:
+The packaged application can be started with:
 
-    $ curl -u gf@local:admin http://localhost:8080/api/users
+```bash
+java -jar target/app-0.0.1-SNAPSHOT.jar
+```
 
-#### 🌶 Hot reloading
+To rebuild frontend assets when JavaScript or CSS changes, run
+`target/node/npm run watch` from the project directory. If Node.js and npm
+are already on your `PATH`, `npm run watch` also works.
 
-To edit Javascript or CSS resources and see the changes in the
-browser without the need to re-launch the application, execute within
-a command line:
+## Project layout
 
-    $ npm run watch
+- Backend: `src/main/java/br/com/rodrigodev/app/`
+- Frontend: `src/main/js/`
+- Application configuration and web resources: `src/main/resources/`
+- Tests: `src/test/java/`
 
-And leave it running (if it doesn't work, try with `target/node/npm run watch`).
+`./mvnw test` currently runs one placeholder test. It does not yet verify
+application startup or CRUD behavior. This repository does not currently
+include a GitHub Actions workflow.
 
+## Credits and license
 
-#### 📦 Packaging
-
-Pack the application in a single .jar with all the dependencies
-and the web server with:
-
-    $ mvn package
-
-Add the argument `-Dmaven.test.skip` if you don't want to run the tests before packaging.
-
-Then you can run the .jar with:
-
-    $ java -jar target/app-0.0.1-SNAPSHOT.jar
-
-
-### ⏯ Tests
-
-For now only a test that checks that the spring context
-can be loaded is in the source code. Execute with:
-
-    $ mvn test
-
-A _GitHub Action_ workflow is configured as well
-as **CI** environment, check out [maven.yml](.github/workflows/maven.yml).
-
-Versions
---------
-
-For now there are two versions, each one with its own branch:
-
-- `master`: main version with an in-memory database (H2) to quickly
-  launch the application without the need of a database installed (local tests).
-- `postgres`: modified version with PostgreSQL configured,
-  ready for "production" usage.
+This project was inspired by the
+[Spring React and Spring Data REST tutorial](https://spring.io/guides/tutorials/react-and-spring-data-rest)
+and the original [`mrsarm/spring-react-crud`](https://github.com/mrsarm/spring-react-crud)
+project. The project is licensed under Apache-2.0.
